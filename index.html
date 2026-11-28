@@ -1,0 +1,461 @@
+[11/28/2026 9:05 PM] Mohammad: <!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آزمون آنلاین</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .info p {
+            margin: 10px 0;
+            color: #555;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s;
+            font-family: inherit;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 2em;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .question-number {
+            color: #888;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .question {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .option:hover {
+            background: #e9ecef;
+            transform: translateX(-5px);
+        }
+
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #764ba2;
+        }
+
+        .result-score {
+            text-align: center;
+            font-size: 3em;
+            color: #667eea;
+            margin: 30px 0;
+            font-weight: bold;
+        }
+
+        .result-message {
+            text-align: center;
+            font-size: 1.3em;
+            color: #555;
+            margin-bottom: 20px;
+        }
+[11/28/2026 9:05 PM] Mohammad: .loading {
+            text-align: center;
+            color: #667eea;
+            font-size: 1.2em;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            .question {
+                font-size: 1.1em;
+            }
+
+            .result-score {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- صفحه شروع -->
+        <div class="screen active" id="startScreen">
+            <h1>🎓 آزمون آنلاین</h1>
+            <div class="info">
+                <p><strong>تعداد سوالات:</strong> ۵ سوال</p>
+                <p><strong>زمان:</strong> ۵ دقیقه</p>
+                <p><strong>نوع سوالات:</strong> چند گزینه‌ای</p>
+            </div>
+            <p style="text-align: center; color: #666; margin: 20px 0;">
+                برای شروع، اطلاعات خود را وارد کنید:
+            </p>
+            <input type="text" id="userName" placeholder="نام و نام خانوادگی">
+            <input type="email" id="userEmail" placeholder="ایمیل">
+            <button onclick="startQuiz()">شروع آزمون</button>
+        </div>
+
+        <!-- صفحه سوالات -->
+        <div class="screen" id="quizScreen">
+            <div class="timer" id="timer">05:00</div>
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div class="question-number" id="questionNumber"></div>
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            <button onclick="nextQuestion()" id="nextBtn">سوال بعدی</button>
+        </div>
+
+        <!-- صفحه نتیجه -->
+        <div class="screen" id="resultScreen">
+            <h1>🎉 آزمون تمام شد!</h1>
+            <div class="result-score" id="score"></div>
+            <div class="result-message" id="message"></div>
+            <div class="loading" id="loading" style="display: none;">
+                در حال ذخیره نتیجه...
+            </div>
+            <button onclick="restartQuiz()">آزمون مجدد</button>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ مهم: URL اپس اسکریپت خودت رو اینجا بذار
+        const API_URL = 'https://script.google.com/macros/s/AKfycbw6SQBIYMmyCj7c_0HpQSxnoYzGpLPym2PjvNAHtBPY9V4nTLUMM4u0tZcPE2JGOlSN/exec';
+
+        // بانک سوالات
+        const questions = [
+            {
+                question: "پایتخت ایران کدام شهر است؟",
+                options: ["اصفهان", "تهران", "شیراز", "تبریز"],
+                correct: 1
+            },
+            {
+                question: "بزرگترین اقیانوس جهان کدام است؟",
+                options: ["اطلس", "هند", "آرام", "منجمد شمالی"],
+                correct: 2
+            },
+            {
+                question: "کدام سیاره به خورشید نزدیک‌تر است؟",
+                options: ["زهره", "زمین", "عطارد", "مریخ"],
+                correct: 2
+            },
+            {
+                question: "زبان رسمی برزیل چیست؟",
+                options: ["اسپانیایی", "پرتغالی", "انگلیسی", "فرانسوی"],
+                correct: 1
+            },
+            {
+                question: "حاصل ۱۵ × ۱۲ چند است؟",
+                options: ["۱۵۰", "۱۸۰", "۲۰۰", "۱۲۰"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let timeLeft = 300; // 5 دقیقه
+        let timerInterval;
+        let userName = '';
+        let userEmail = '';
+
+        // شروع آزمون
+        function startQuiz() {
+            userName = document.getElementById('userName').value.trim();
+            userEmail = document.getElementById('userEmail').value.trim();
+
+            if (!userName || !userEmail) {
+                alert('لطفا نام و ایمیل خود را وارد کنید');
+                return;
+            }
+
+            // اعتبارسنجی ایمیل
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(userEmail)) {
+                alert('لطفا یک ایمیل معتبر وارد کنید');
+                return;
+            }
+[11/28/2026 9:05 PM] Mohammad: document.getElementById('startScreen').classList.remove('active');
+            document.getElementById('quizScreen').classList.add('active');
+            loadQuestion();
+            startTimer();
+        }
+
+        // بارگذاری سوال
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('questionNumber').textContent = 
+                سوال ${currentQuestion + 1} از ${questions.length};
+            document.getElementById('question').textContent = q.question;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectOption(index);
+                optionsDiv.appendChild(optionDiv);
+            });
+
+            // آپدیت نوار پیشرفت
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+
+            // آپدیت دکمه
+            const nextBtn = document.getElementById('nextBtn');
+            nextBtn.textContent = currentQuestion === questions.length - 1 ? 
+                'پایان آزمون' : 'سوال بعدی';
+        }
+
+        // انتخاب گزینه
+        function selectOption(index) {
+            selectedAnswer = index;
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.toggle('selected', i === index);
+            });
+        }
+
+        // سوال بعدی
+        function nextQuestion() {
+            if (selectedAnswer === null) {
+                alert('لطفا یک گزینه را انتخاب کنید');
+                return;
+            }
+
+            if (selectedAnswer === questions[currentQuestion].correct) {
+                score++;
+            }
+
+            currentQuestion++;
+            selectedAnswer = null;
+
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // تایمر
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('timer').textContent = 
+                    ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')};
+
+                // تغییر رنگ تایمر وقتی زمان کمه
+                if (timeLeft <= 60) {
+                    document.getElementById('timer').style.color = '#e74c3c';
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showResult();
+                }
+            }, 1000);
+        }
+
+        // نمایش نتیجه
+        function showResult() {
+            clearInterval(timerInterval);
+            document.getElementById('quizScreen').classList.remove('active');
+            document.getElementById('resultScreen').classList.add('active');
+
+            const percentage = (score / questions.length) * 100;
+            document.getElementById('score').textContent = 
+                ${score} از ${questions.length} (${percentage.toFixed(0)}%);
+
+            let message = '';
+            if (percentage === 100) {
+                message = 'عالی! همه سوالات رو درست جواب دادی 🌟';
+            } else if (percentage >= 80) {
+                message = 'آفرین! عملکرد خیلی خوبی داشتی 👏';
+            } else if (percentage >= 60) {
+                message = 'خوب بود، ولی جای پیشرفت داری 💪';
+            } else if (percentage >= 40) {
+                message = 'بد نبود، ولی باید بیشتر تلاش کنی 📚';
+            } else {
+                message = 'نیاز به مطالعه بیشتر داری 📖';
+            }
+
+            document.getElementById('message').textContent = message;
+[11/28/2026 9:05 PM] Mohammad: // ذخیره نتیجه در Google Sheets
+            saveResult(percentage);
+        }
+
+        // ذخیره نتیجه
+        async function saveResult(percentage) {
+            document.getElementById('loading').style.display = 'block';
+
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: userName,
+                        email: userEmail,
+                        score: score,
+                        total: questions.length,
+                        percentage: percentage,
+                        date: new Date().toISOString()
+                    })
+                });
+
+                document.getElementById('loading').textContent = '✅ نتیجه با موفقیت ذخیره شد';
+                setTimeout(() => {
+                    document.getElementById('loading').style.display = 'none';
+                }, 3000);
+            } catch (error) {
+                console.error('Error saving result:', error);
+                document.getElementById('loading').textContent = '❌ خطا در ذخیره نتیجه';
+            }
+        }
+
+        // شروع مجدد
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            timeLeft = 300;
+            userName = '';
+            userEmail = '';
+
+            document.getElementById('userName').value = '';
+            document.getElementById('userEmail').value = '';
+            document.getElementById('timer').style.color = '#667eea';
+
+            document.getElementById('resultScreen').classList.remove('active');
+            document.getElementById('startScreen').classList.add('active');
+        }
+    </script>
+</body>
+</html>
