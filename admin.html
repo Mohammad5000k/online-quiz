@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>پنل مدیریت نتایج</title>
+    <style>
+        body { font-family: Tahoma; padding: 20px; background: #f5f5f5; }
+        h1 { color: #667eea; text-align: center; }
+        table { width: 100%; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        th, td { padding: 15px; text-align: right; border-bottom: 1px solid #eee; }
+        th { background: #667eea; color: white; }
+        tr:hover { background: #f8f9fa; }
+        .stats { display: flex; justify-content: space-around; margin: 30px 0; }
+        .stat-box { background: white; padding: 20px; border-radius: 10px; text-align: center; min-width: 150px; }
+        .stat-number { font-size: 2em; color: #667eea; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>📊 پنل مدیریت نتایج آزمون</h1>
+    
+    <div class="stats">
+        <div class="stat-box">
+            <div class="stat-number" id="totalUsers">0</div>
+            <div>تعداد شرکت‌کنندگان</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-number" id="avgScore">0%</div>
+            <div>میانگین نمرات</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-number" id="maxScore">0%</div>
+            <div>بالاترین نمره</div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ردیف</th>
+                <th>نام</th>
+                <th>ایمیل</th>
+                <th>نمره</th>
+                <th>درصد</th>
+                <th>تاریخ</th>
+            </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+    </table>
+
+    <script>
+        // ⚠️ URL اپس اسکریپت خودت رو اینجا بذار
+        const API_URL = 'https://script.google.com/macros/s/AKfycbw6SQBIYMmyCj7c_0HpQSxnoYzGpLPym2PjvNAHtBPY9V4nTLUMM4u0tZcPE2JGOlSN/exec';
+
+        async function loadResults() {
+            try {
+                const response = await fetch(API_URL);
+                const results = await response.json();
+                
+                const tbody = document.getElementById('resultsBody');
+                tbody.innerHTML = '';
+                
+                let totalPercentage = 0;
+                let maxPercentage = 0;
+                
+                results.forEach((result, index) => {
+                    totalPercentage += result.percentage;
+                    if (result.percentage > maxPercentage) maxPercentage = result.percentage;
+                    
+                    const row = 
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>${result.name}</td>
+                            <td>${result.email}</td>
+                            <td>${result.score} از ${result.total}</td>
+                            <td>${result.percentage.toFixed(0)}%</td>
+                            <td>${new Date(result.date).toLocaleDateString('fa-IR')}</td>
+                        </tr>
+                    ;
+                    tbody.innerHTML += row;
+                });
+
+                document.getElementById('totalUsers').textContent = results.length;
+                document.getElementById('avgScore').textContent = 
+                    results.length > 0 ? (totalPercentage / results.length).toFixed(0) + '%' : '0%';
+                document.getElementById('maxScore').textContent = maxPercentage.toFixed(0) + '%';
+            } catch(error) {
+                console.error('Error loading results:', error);
+            }
+        }
+
+        loadResults();
+        setInterval(loadResults, 30000); // بروزرسانی هر 30 ثانیه
+    </script>
+</body>
+</html>
